@@ -40,9 +40,16 @@ public class FileLogReader : ILogReader
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var lines = await File.ReadAllLinesAsync(
-                file,
-                cancellationToken);
+            List<string> lines;
+            try
+            {
+                lines = await ReadAllLinesSharedAsync(file, cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is IOException or UnauthorizedAccessException)
+            {
+                continue;
+            }
 
             LogEntry? currentEntry = null;
             var exceptionBuilder = new StringBuilder();
@@ -108,5 +115,29 @@ public class FileLogReader : ILogReader
         return entries
             .OrderBy(entry => entry.Timestamp)
             .ToList();
+    }
+
+    private static async Task<List<string>> ReadAllLinesSharedAsync(
+        string path,
+        CancellationToken cancellationToken)
+    {
+        var lines = new List<string>();
+
+        await using var stream = new FileStream(
+            path,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.ReadWrite | FileShare.Delete,
+            bufferSize: 4096,
+            options: FileOptions.Asynchronous | FileOptions.SequentialScan);
+
+        using var reader = new StreamReader(stream);
+
+        while (await reader.ReadLineAsync(cancellationToken) is { } line)
+        {
+            lines.Add(line);
+        }
+
+        return lines;
     }
 }

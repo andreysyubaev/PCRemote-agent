@@ -243,6 +243,12 @@ namespace PCRemote.Desktop.Localization {
             }
         }
         
+        internal static string Home_TokenInUse {
+            get {
+                return ResourceManager.GetString("Home_TokenInUse", resourceCulture);
+            }
+        }
+        
         internal static string Settings_Title {
             get {
                 return ResourceManager.GetString("Settings_Title", resourceCulture);
@@ -474,6 +480,18 @@ namespace PCRemote.Desktop.Localization {
         internal static string Setup_Connected {
             get {
                 return ResourceManager.GetString("Setup_Connected", resourceCulture);
+            }
+        }
+        
+        internal static string Setup_TokenInUse {
+            get {
+                return ResourceManager.GetString("Setup_TokenInUse", resourceCulture);
+            }
+        }
+        
+        internal static string Setup_Error {
+            get {
+                return ResourceManager.GetString("Setup_Error", resourceCulture);
             }
         }
         

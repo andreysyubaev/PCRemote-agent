@@ -45,6 +45,9 @@ public partial class HomePageViewModel : ViewModelBase, IDisposable
         AgentStatus.PropertyChanged += AgentStatus_PropertyChanged;
         _logWatcher.LogsChanged += OnLogsChanged;
 
+        if (AgentStatus.IsTelegramTokenInUse)
+            StatusMessage = LocalizationManager.GetString("Home_TokenInUse");
+
         _ = RefreshLastEventAsync();
     }
 
@@ -254,6 +257,12 @@ public partial class HomePageViewModel : ViewModelBase, IDisposable
         if (e.PropertyName == nameof(AgentStatus.IsTelegramConnected))
         {
             OnPropertyChanged(nameof(TelegramStatusText));
+        }
+
+        if (e.PropertyName == nameof(AgentStatus.IsTelegramTokenInUse) &&
+            AgentStatus.IsTelegramTokenInUse)
+        {
+            StatusMessage = LocalizationManager.GetString("Home_TokenInUse");
         }
 
         if (e.PropertyName == nameof(AgentStatus.BotUsername))

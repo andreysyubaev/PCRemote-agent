@@ -1,6 +1,7 @@
 
 using Microsoft.Extensions.Logging.Abstractions;
 using PCRemote.Agent.Configuration;
+using PCRemote.Agent.Telegram;
 using PCRemote.Tests.TestDoubles;
 
 namespace PCRemote.Tests.Configuration;
@@ -9,11 +10,14 @@ public class TelegramSetupServiceTests
 {
     private readonly FakeSecretStore _secretStore = new();
 
-    private TelegramSetupService CreateService()
+    private TelegramSetupService CreateService(
+        ITelegramBotClientFactory? botClientFactory = null)
     {
         return new TelegramSetupService(
             _secretStore,
-            NullLogger<TelegramSetupService>.Instance);
+            NullLogger<TelegramSetupService>.Instance,
+            botClientFactory ?? new StubTelegramBotClientFactory(
+                new FakeTelegramBotClient()));
     }
 
     [Fact]
@@ -81,5 +85,40 @@ public class TelegramSetupServiceTests
 
         // Assert
         await Assert.ThrowsAsync<ArgumentException>(action);
+    }
+
+    [Fact]
+    public async Task SetupAsync_WhenTokenIsValid_ShouldSaveToken()
+    {
+        // Arrange
+        var service = CreateService();
+
+        // Act
+        var username = await service.SetupAsync("123456:TEST_TOKEN");
+
+        // Assert
+        Assert.Equal("pcremote_test_bot", username);
+        Assert.Equal(
+            "123456:TEST_TOKEN",
+            await _secretStore.GetSecretAsync(SecretKeys.TelegramBotToken));
+    }
+
+    [Fact]
+    public async Task SetupAsync_WhenTelegramReportsConflict_ShouldThrowAndNotSaveToken()
+    {
+        // Arrange
+        using var factory = new TestTelegramBotClientFactory(
+            new TelegramApiErrorHandler(
+                409,
+                "Conflict: terminated by other getUpdates request"));
+
+        var service = CreateService(factory);
+
+        // Act
+        var action = () => service.SetupAsync("123456:TEST_TOKEN");
+
+        // Assert
+        await Assert.ThrowsAsync<TelegramTokenInUseException>(action);
+        Assert.Null(await _secretStore.GetSecretAsync(SecretKeys.TelegramBotToken));
     }
 }

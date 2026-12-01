@@ -1,25 +1,33 @@
 
 using System;
+using System.ComponentModel;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCRemote.Agent.Configuration;
 using PCRemote.Agent.Runtime;
+using PCRemote.Core.Models;
 using PCRemote.Desktop.Localization;
 
 namespace PCRemote.Desktop.ViewModels;
 
-public partial class SetupViewModel : ViewModelBase
+public partial class SetupViewModel : ViewModelBase, IDisposable
 {
     private readonly TelegramSetupService _telegramSetupService;
     private readonly AgentRuntime _agentRuntime;
+    private readonly AgentStatus _agentStatus;
 
     public SetupViewModel(
         TelegramSetupService telegramSetupService,
-        AgentRuntime agentRuntime)
+        AgentRuntime agentRuntime,
+        AgentStatus agentStatus)
     {
         _telegramSetupService = telegramSetupService;
         _agentRuntime = agentRuntime;
+        _agentStatus = agentStatus;
+
+        _agentStatus.PropertyChanged += AgentStatus_PropertyChanged;
 
         StatusMessage = LocalizationManager.GetString("Setup_InitialStatus");
     }
@@ -50,6 +58,7 @@ public partial class SetupViewModel : ViewModelBase
         try
         {
             IsBusy = true;
+            _agentStatus.IsTelegramTokenInUse = false;
             StatusMessage = LocalizationManager.GetString("Setup_Connecting");
 
             BotUsername = await _telegramSetupService.SetupAsync(BotToken);
@@ -64,13 +73,43 @@ public partial class SetupViewModel : ViewModelBase
 
             SetupCompleted?.Invoke();
         }
+        catch (TelegramTokenInUseException)
+        {
+            BotToken = string.Empty;
+            StatusMessage = LocalizationManager.GetString("Setup_TokenInUse");
+        }
         catch (Exception exception)
         {
-            StatusMessage = exception.Message;
+            StatusMessage = string.Format(
+                LocalizationManager.GetString("Setup_Error"),
+                exception.Message);
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    private void AgentStatus_PropertyChanged(
+        object? sender,
+        PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(AgentStatus.IsTelegramTokenInUse) ||
+            !_agentStatus.IsTelegramTokenInUse)
+        {
+            return;
+        }
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            BotToken = string.Empty;
+            StatusMessage = LocalizationManager.GetString("Setup_TokenInUse");
+            IsBusy = false;
+        });
+    }
+
+    public void Dispose()
+    {
+        _agentStatus.PropertyChanged -= AgentStatus_PropertyChanged;
     }
 }

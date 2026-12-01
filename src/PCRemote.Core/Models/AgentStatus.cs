@@ -13,6 +13,7 @@ public class AgentStatus : INotifyPropertyChanged
     private string? _botUsername;
     private bool _isRunning;
     private bool _isTelegramConnected;
+    private bool _isTelegramTokenInUse;
     private bool _isPaired;
 
     public string? PairingCode
@@ -43,6 +44,16 @@ public class AgentStatus : INotifyPropertyChanged
     {
         get => _isTelegramConnected;
         set => SetField(ref _isTelegramConnected, value);
+    }
+
+    /// <summary>
+    /// Telegram has rejected polling because the same token is already used
+    /// by another bot instance (getUpdates conflict).
+    /// </summary>
+    public bool IsTelegramTokenInUse
+    {
+        get => _isTelegramTokenInUse;
+        set => SetField(ref _isTelegramTokenInUse, value);
     }
     
     public bool IsPaired

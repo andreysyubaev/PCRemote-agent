@@ -126,6 +126,7 @@ public class AgentRuntime
 
                 _agentStatus.IsRunning = false;
                 _agentStatus.IsTelegramConnected = false;
+                _agentStatus.IsTelegramTokenInUse = false;
 
                 _logger.LogInformation("Agent stopped.");
             }

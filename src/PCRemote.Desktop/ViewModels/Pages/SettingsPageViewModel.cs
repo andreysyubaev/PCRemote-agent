@@ -105,7 +105,7 @@ public partial class SettingsPageViewModel : ViewModelBase
 
     public bool IsPairingBlockVisible => !AgentStatus.IsPaired;
 
-    public bool IsDisconnectBlockVisible => AgentStatus.IsPaired;
+    public bool IsDisconnectBlockVisible => true;
 
     public bool HasPairingCode =>
         !AgentStatus.IsPaired &&
@@ -325,6 +325,7 @@ public partial class SettingsPageViewModel : ViewModelBase
             AgentStatus.PairingCodeExpiresAt = null;
             AgentStatus.BotUsername = null;
             AgentStatus.IsTelegramConnected = false;
+            AgentStatus.IsTelegramTokenInUse = false;
 
             StatusMessage =
                 LocalizationManager.GetString("Settings_Disconnected");

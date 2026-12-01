@@ -57,6 +57,7 @@ public class TelegramBotService : BackgroundService
     {
         int offset = 0;
         bool isConnected = false;
+        var retryDelay = TimeSpan.FromSeconds(5);
         
         var botToken = await _secretStore.GetSecretAsync(
             SecretKeys.TelegramBotToken,
@@ -122,6 +123,9 @@ public class TelegramBotService : BackgroundService
                     offset: offset,
                     timeout: 30,
                     cancellationToken: stoppingToken);
+
+                _agentStatus.IsTelegramTokenInUse = false;
+                retryDelay = TimeSpan.FromSeconds(5);
 
                 foreach (var update in updates)
                 {
@@ -322,6 +326,18 @@ public class TelegramBotService : BackgroundService
                     "Telegram connection lost. Retrying in 5 seconds...");
             }
             catch (ApiRequestException exception)
+                when (exception.ErrorCode == 409)
+            {
+                isConnected = false;
+                _agentStatus.IsTelegramConnected = false;
+                _agentStatus.IsTelegramTokenInUse = true;
+                retryDelay = TimeSpan.FromSeconds(30);
+
+                _logger.LogWarning(
+                    exception,
+                    "Telegram token is already used by another agent. Retrying in 30 seconds...");
+            }
+            catch (ApiRequestException exception)
                 when (exception.ErrorCode == 429 || exception.ErrorCode >= 500)
             {
                 isConnected = false;
@@ -334,9 +350,7 @@ public class TelegramBotService : BackgroundService
 
             if (!stoppingToken.IsCancellationRequested && !isConnected)
             {
-                await Task.Delay(
-                    TimeSpan.FromSeconds(5),
-                    stoppingToken);
+                await Task.Delay(retryDelay, stoppingToken);
             }
         }
     }

@@ -205,6 +205,9 @@
     <data name="Home_StatusStopped" xml:space="preserve">
     <value>Агент PCRemote остановлен.</value>
 </data>
+    <data name="Home_TokenInUse" xml:space="preserve">
+    <value>Этот токен Telegram уже используется на другом ПК. Создайте отдельного Telegram-бота для этого ПК.</value>
+</data>
     <data name="Home_AutoStartEnabled" xml:space="preserve">
   <value>Автозапуск включён.</value>
 </data>
@@ -328,7 +331,7 @@
   <value>Удалённое управление компьютером через Telegram</value>
 </data>
     <data name="About_Version" xml:space="preserve">
-  <value>Версия 1.0.0</value>
+  <value>Версия 1.0.1</value>
 </data>
     <data name="About_Application" xml:space="preserve">
   <value>О приложении</value>
@@ -363,6 +366,12 @@
 </data>
     <data name="Setup_Connected" xml:space="preserve">
   <value>Подключено к @{0}. Токен сохранён.</value>
+</data>
+    <data name="Setup_TokenInUse" xml:space="preserve">
+  <value>Этот токен уже используется другим агентом PCRemote. Создайте отдельного Telegram-бота для этого ПК.</value>
+</data>
+    <data name="Setup_Error" xml:space="preserve">
+  <value>Ошибка: {0}</value>
 </data>
 
     <data name="Settings_Language" xml:space="preserve">

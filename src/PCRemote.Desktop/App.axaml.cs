@@ -117,12 +117,15 @@ public partial class App : Application
 
             var setupViewModel = new SetupViewModel(
                 _host.Services.GetRequiredService<TelegramSetupService>(),
-                _agentRuntime);
+                _agentRuntime,
+                _agentStatus);
 
             var setupWindow = new SetupWindow
             {
                 DataContext = setupViewModel
             };
+
+            setupWindow.Closed += (_, _) => setupViewModel.Dispose();
 
             desktop.MainWindow = setupWindow;
 
@@ -267,6 +270,11 @@ public partial class App : Application
     private void InitializeTray()
     {
         _trayIcon = TrayIcon.GetIcons(this)?.FirstOrDefault();
+
+        // На Windows клик по иконке в трее должен возвращать окно,
+        // так же как пункт меню "Open PCRemote".
+        if (_trayIcon is not null && OperatingSystem.IsWindows())
+            _trayIcon.Clicked += OpenPCRemote_Click;
 
         var trayMenu = _trayIcon?.Menu;
 
@@ -443,12 +451,15 @@ public partial class App : Application
 
         var setupViewModel = new SetupViewModel(
             _host!.Services.GetRequiredService<TelegramSetupService>(),
-            _agentRuntime!);
+            _agentRuntime!,
+            _agentStatus!);
 
         var setupWindow = new SetupWindow
         {
             DataContext = setupViewModel
         };
+
+        setupWindow.Closed += (_, _) => setupViewModel.Dispose();
 
         setupViewModel.SetupCompleted += () =>
         {

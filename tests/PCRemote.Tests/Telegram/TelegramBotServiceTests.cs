@@ -89,6 +89,58 @@ public class TelegramBotServiceTests
     }
 
     [Fact]
+    public async Task StartAsync_WhenTelegramReportsGetUpdatesConflict_ShouldMarkTokenInUse()
+    {
+        var secretStore = new FakeSecretStore();
+
+        await secretStore.SetSecretAsync(
+            SecretKeys.TelegramBotToken,
+            "123456:TEST_TOKEN");
+
+        var handler = new TelegramApiErrorHandler(
+            409,
+            "Conflict: terminated by other getUpdates request");
+
+        using var factory = new TestTelegramBotClientFactory(handler);
+
+        var status = new AgentStatus();
+
+        var service = new TelegramBotService(
+            NullLogger<TelegramBotService>.Instance,
+            secretStore,
+            Options.Create(new TelegramSettings()),
+            null!,
+            null!,
+            null!,
+            status,
+            factory);
+
+        try
+        {
+            await service.StartAsync(CancellationToken.None);
+
+            var timeout = DateTime.UtcNow.AddSeconds(5);
+
+            while (
+                !status.IsTelegramTokenInUse &&
+                DateTime.UtcNow < timeout)
+            {
+                await Task.Delay(10);
+            }
+
+            Assert.True(factory.CreateCalled);
+            Assert.True(handler.RequestCount > 0);
+            Assert.True(status.IsTelegramTokenInUse);
+            Assert.False(status.IsTelegramConnected);
+        }
+        finally
+        {
+            await service.StopAsync(CancellationToken.None);
+            service.Dispose();
+        }
+    }
+
+    [Fact]
     public async Task ExecuteAsync_WhenUnauthorizedUserSendsStatus_ShouldIgnoreMessage()
     {
         var secretStore = new FakeSecretStore();

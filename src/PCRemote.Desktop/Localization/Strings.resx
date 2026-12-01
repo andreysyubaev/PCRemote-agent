@@ -205,6 +205,9 @@
     <data name="Home_StatusStopped" xml:space="preserve">
     <value>PCRemote Agent stopped.</value>
 </data>
+    <data name="Home_TokenInUse" xml:space="preserve">
+    <value>This Telegram token is already in use on another PC. Create a separate Telegram bot for this PC.</value>
+</data>
     <data name="Home_AutoStartEnabled" xml:space="preserve">
   <value>Autostart enabled.</value>
 </data>
@@ -328,7 +331,7 @@
   <value>Remote control for your PC through Telegram</value>
 </data>
     <data name="About_Version" xml:space="preserve">
-  <value>Version 1.0.0</value>
+  <value>Version 1.0.1</value>
 </data>
     <data name="About_Application" xml:space="preserve">
   <value>About the application</value>
@@ -363,6 +366,12 @@
 </data>
     <data name="Setup_Connected" xml:space="preserve">
   <value>Connected to @{0}. Token saved.</value>
+</data>
+    <data name="Setup_TokenInUse" xml:space="preserve">
+  <value>This token is already in use by another PCRemote agent. Create a separate Telegram bot for this PC.</value>
+</data>
+    <data name="Setup_Error" xml:space="preserve">
+  <value>Error: {0}</value>
 </data>
 
     <data name="Settings_Language" xml:space="preserve">

@@ -1,3 +1,4 @@
+using PCRemote.Agent.Telegram;
 using PCRemote.Core.Interfaces.Storage;
 using Telegram.Bot;
 using Telegram.Bot.Exceptions;
@@ -8,13 +9,16 @@ public class TelegramSetupService
 {
     private readonly ISecretStore _secretStore;
     private readonly ILogger<TelegramSetupService> _logger;
+    private readonly ITelegramBotClientFactory _botClientFactory;
 
     public TelegramSetupService(
         ISecretStore secretStore,
-        ILogger<TelegramSetupService> logger)
+        ILogger<TelegramSetupService> logger,
+        ITelegramBotClientFactory botClientFactory)
     {
         _secretStore = secretStore;
         _logger = logger;
+        _botClientFactory = botClientFactory;
     }
 
     public async Task<bool> IsTokenConfiguredAsync(
@@ -40,7 +44,7 @@ public class TelegramSetupService
 
         token = token.Trim();
 
-        var botClient = new TelegramBotClient(token);
+        var botClient = _botClientFactory.Create(token);
 
         try
         {
@@ -56,6 +60,11 @@ public class TelegramSetupService
                 bot.Username);
 
             return bot.Username ?? string.Empty;
+        }
+        catch (ApiRequestException exception)
+            when (exception.ErrorCode == 409)
+        {
+            throw new TelegramTokenInUseException(exception);
         }
         catch (ApiRequestException exception)
             when (exception.ErrorCode == 401)

@@ -108,6 +108,25 @@ public class AgentStatusTests
     }
 
     [Fact]
+    public void IsTelegramTokenInUse_WhenChanged_ShouldRaisePropertyChanged()
+    {
+        var status = new AgentStatus();
+        string? changedProperty = null;
+
+        status.PropertyChanged += (_, args) =>
+        {
+            changedProperty = args.PropertyName;
+        };
+
+        status.IsTelegramTokenInUse = true;
+
+        Assert.True(status.IsTelegramTokenInUse);
+        Assert.Equal(
+            nameof(AgentStatus.IsTelegramTokenInUse),
+            changedProperty);
+    }
+
+    [Fact]
     public void IsPaired_WhenChanged_ShouldRaisePropertyChanged()
     {
         var status = new AgentStatus();
