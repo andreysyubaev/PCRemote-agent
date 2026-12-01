@@ -106,11 +106,6 @@
                                       IsChecked="{Binding IsAutoStartEnabled, Mode=TwoWay}"
                                       VerticalAlignment="Center"/>
                     </Grid>
-
-                    <TextBlock Classes="body-small"
-                               Text="{Binding AutoStartStatusMessage}"
-                               TextWrapping="Wrap"
-                               IsVisible="{Binding HasAutoStartStatusMessage}"/>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

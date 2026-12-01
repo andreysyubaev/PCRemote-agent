@@ -117,17 +117,11 @@ public partial class HomePageViewModel : ViewModelBase, IDisposable
         try
         {
             if (value)
-            {
                 _autoStartService.Enable();
-                AutoStartStatusMessage =
-                    LocalizationManager.GetString("Home_AutoStartEnabled");
-            }
             else
-            {
                 _autoStartService.Disable();
-                AutoStartStatusMessage =
-                    LocalizationManager.GetString("Home_AutoStartDisabled");
-            }
+
+            AutoStartStatusMessage = string.Empty;
         }
         catch (Exception exception)
         {
